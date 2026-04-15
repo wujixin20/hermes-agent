@@ -8158,6 +8158,11 @@ class AIAgent:
                     if reasoning_text:
                         # Add reasoning_content for API compatibility (Moonshot AI, Novita, OpenRouter)
                         api_msg["reasoning_content"] = reasoning_text
+                    elif self.provider and self.provider.lower() in ("kimi-coding", "kimi-coding-cn"):
+                        # Kimi Coding requires reasoning_content on ALL assistant messages
+                        # when thinking is enabled. Messages from other providers may
+                        # lack this field, causing 400 during cross-provider fallback.
+                        api_msg.setdefault("reasoning_content", "")
 
                 # Remove 'reasoning' field - it's for trajectory storage only
                 # We've copied it to 'reasoning_content' for the API above
